@@ -14,9 +14,14 @@ public class Main {
 
         for (int i = 0; i < n; i++) {
             for (int j = i + 1; j < n; j++) {
-                if (bombs[i] == bombs[j] && Math.abs(j - i) <= k) {
-                    ans = Math.max(ans, bombs[j]);
-                }
+
+                if (j - i > k)
+                    break;
+                
+                if (bombs[i] != bombs[j])
+                    continue;
+                
+                ans = Math.max(ans, bombs[i]);
             }
         }
 
