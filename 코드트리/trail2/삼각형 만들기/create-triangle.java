@@ -1,68 +1,44 @@
-
 import java.util.Scanner;
 
 public class Main {
+    public static final int INT_MAX = Integer.MAX_VALUE;
+    public static final int MAX_N = 100;
+
+    public static int n;
+    public static int[] x = new int[MAX_N];
+    public static int[] y = new int[MAX_N];
+    
+    // 삼각형의 넓이에 2를 곱한 값을 반환합니다.
+    public static int area(int i, int j, int k) {
+        return Math.abs((x[i] * y[j] + x[j] * y[k] + x[k] * y[i]) - 
+                        (x[j] * y[i] + x[k] * y[j] + x[i] * y[k]));
+    }
+
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
 
-        int n = sc.nextInt();
+        // 입력
+        n = sc.nextInt();
 
-        int[] x = new int[n];
-        int[] y = new int[n];
-
-        for (int i = 0; i < n; i++) {
+        for(int i = 0; i < n; i++) {
             x[i] = sc.nextInt();
             y[i] = sc.nextInt();
         }
 
-        int ans = 0;
-
-        for (int i = 0; i < n; i++) {
-            for (int j = i + 1; j < n; j++) {
-                for (int k = j + 1; k < n; k++) {
-
-                    // i가 직각 꼭짓점
-                    if (x[i] == x[j] && y[i] == y[k]) {
-                        int w = Math.abs(x[i] - x[k]);
-                        int h = Math.abs(y[i] - y[j]);
-                        ans = Math.max(ans, w * h);
-                    }
-
-                    if (x[i] == x[k] && y[i] == y[j]) {
-                        int w = Math.abs(x[i] - x[j]);
-                        int h = Math.abs(y[i] - y[k]);
-                        ans = Math.max(ans, w * h);
-                    }
-
-                    // j가 직각 꼭짓점
-                    if (x[j] == x[i] && y[j] == y[k]) {
-                        int w = Math.abs(x[j] - x[k]);
-                        int h = Math.abs(y[j] - y[i]);
-                        ans = Math.max(ans, w * h);
-                    }
-
-                    if (x[j] == x[k] && y[j] == y[i]) {
-                        int w = Math.abs(x[j] - x[i]);
-                        int h = Math.abs(y[j] - y[k]);
-                        ans = Math.max(ans, w * h);
-                    }
-
-                    // k가 직각 꼭짓점
-                    if (x[k] == x[i] && y[k] == y[j]) {
-                        int w = Math.abs(x[k] - x[j]);
-                        int h = Math.abs(y[k] - y[i]);
-                        ans = Math.max(ans, w * h);
-                    }
-
-                    if (x[k] == x[j] && y[k] == y[i]) {
-                        int w = Math.abs(x[k] - x[i]);
-                        int h = Math.abs(y[k] - y[j]);
-                        ans = Math.max(ans, w * h);
-                    }
-                }
-            }
-        }
-
-        System.out.println(ans);
+        // 3개의 점을 모두 골라보면서
+        // 조건을 만족하는 경우 중
+        // 최대 넓이를 계산합니다.
+        int maxArea = 0;
+        for(int i = 0; i < n; i++)
+            for(int j = i + 1; j < n; j++)
+                for(int k = j + 1; k < n; k++)
+                    // x값이 같은 쌍이 있으며, y값 역시 같은 쌍이 있는 경우에만
+                    // 최대 넓이를 계산합니다.
+                    if((x[i] == x[j] || x[i] == x[k] || x[j] == x[k]) &&
+                       (y[i] == y[j] || y[i] == y[k] || y[j] == y[k]))
+                        maxArea = Math.max(maxArea, area(i, j, k));
+        
+        System.out.println(maxArea);
     }
 }
+
