@@ -12,7 +12,7 @@ public class Main {
         
         int ans = 0;
 
-        for (int s = 0; s <= MAX + 1; s++) {
+        for (int s = 0; s < MAX; s++) {
             boolean isSequential = false;
             int cnt = 0;
             for (int i = 0; i < n; i++) {
