@@ -17,9 +17,12 @@ public class Main {
             int cnt = 0;
             for (int i = 0; i < n; i++) {
                 if (h[i] > s) {
-                    if (!isSequential)
+                    if (!isSequential) {
                         cnt++;
-                        isSequential = true;
+                    }
+
+                    isSequential = true;
+                        
                 }
                 else
                     isSequential = false;
