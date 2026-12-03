@@ -12,8 +12,8 @@ public class Main {
         
         int ans = Integer.MAX_VALUE;
 
-        for (int i = 2; i < 100; i += 2) {
-            for (int j = 2; j < 100; j += 2) {
+        for (int i = 0; i <= 100; i += 2) {
+            for (int j = 0; j <= 100; j += 2) {
                 int n1 = 0;
                 int n2 = 0;
                 int n3 = 0;
@@ -23,7 +23,7 @@ public class Main {
                     // 1사분면
                     if (x[k] > i && y[k] > j) {
                         n1++;
-                    } // 2사분
+                    } // 2사분면
                     else if (x[k] > i && y[k] < j) {
                         n2++;
                     }
