@@ -15,10 +15,9 @@ public class Main {
         for (int i = 1; i <= n; i++) {
             // 시작 위치 i
             int sum = 0;
-            int cnt = m;
             int pos = i;
 
-            while (cnt-- > 0) {
+            for (int j = 1; j <= m; j++) {
                 sum += arr[pos];
                 pos = arr[pos];
             }
