@@ -12,7 +12,7 @@ public class Main {
         
         int ans = 0;
 
-        for (int x = 1; x <= 5000; x++) {
+        for (int x = 1; x <= 10000; x++) {
             int num = x;
             boolean isMagicNum = true;
             for (int i = 0; i < n; i++) {
