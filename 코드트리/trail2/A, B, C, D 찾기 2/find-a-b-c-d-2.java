@@ -9,8 +9,7 @@ public class Main {
             arr[i] = sc.nextInt();
         }
         
-        int[] temp = arr.clone();
-        Arrays.sort(temp);
+        Arrays.sort(arr);
 
         for (int a = 1; a <= 40; a++) {
             for (int b = a; b <= 40; b++) {
@@ -35,16 +34,16 @@ public class Main {
 
                         Arrays.sort(nums);
 
-                        boolean isFound = true;
+                        boolean isSame = true;
 
                         for (int i = 0; i < 15; i++) {
-                            if (temp[i] != nums[i]) {
-                                isFound = false;
+                            if (arr[i] != nums[i]) {
+                                isSame = false;
                                 break;
                             }
                         }
 
-                        if (isFound) {
+                        if (isSame) {
                             System.out.print(a + " " + b + " " + c + " " + d);
                             return;
                         }
