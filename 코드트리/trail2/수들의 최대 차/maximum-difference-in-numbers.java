@@ -14,25 +14,18 @@ public class Main {
         Arrays.sort(arr);
 
         int ans = 0;
+        int right = 0;
 
-    // 1 1 3 4 6
-        for (int i = 0; i < n; i++) {
-            int cnt = 0;
-            for (int j = i; j < n; j++) {
-                if (arr[j] - arr[i] <= k) {
-                    cnt++;
-                    ans = Math.max(cnt, ans);
-                    continue;
-                }
+        for (int left = 0; left < n; left++) {
 
-                ans = Math.max(cnt, ans);
-                cnt = 1;
-              
+            while (right < n && arr[right] - arr[left] <= k) {
+                right++;
             }
+
+            ans = Math.max(ans, right - left);
         }
 
         System.out.print(ans);
-
 
     }
 }
