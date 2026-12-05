@@ -1,51 +1,53 @@
 import java.util.Scanner;
 public class Main {
+
+    static final int MAX_N = 100;
+    static final int MAX_A = 10000;
+
+    static int n, m;
+    static int[] a = new int[MAX_N];
+
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
-        int n = sc.nextInt();
-        int m = sc.nextInt();
+        n = sc.nextInt();
+        m = sc.nextInt();
 
-        int[] nums = new int[n + 1];
-        int[] prefix = new int[n + 1];
-
-        for (int i = 1; i <= n; i++) {
-            nums[i] = sc.nextInt();
-            prefix[i] = prefix[i - 1] + nums[i];
+        for (int i = 0; i < n; i++) {
+            a[i] = sc.nextInt();
         }
-
-        int[][] dp = new int[n + 1][n + 1];
-
-        for (int i = 0; i <= n; i++) {
-            for (int j = 0; j <= m; j++) {
-                dp[i][j] = Integer.MAX_VALUE;
-            }
-        }
-
-        dp[0][0] = 0;
-
-        // i 사용한 원소 개수
-        for (int i = 1; i <= n; i++) {
-            
-            // j 구간 개수
-            for (int j = 1; j <= Math.min(i, m); j++) {
-
-                // 마지막 구간의 시작 위치 탐색
-                for (int k = j - 1; k < i; k++) {
-
-                    if (dp[k][j - 1] == Integer.MAX_VALUE) {
-                        continue;
-                    }
-
-                    int lastSum = prefix[i] - prefix[k];
-
-                    int candidate = Math.max(dp[k][j - 1], lastSum);
-
-                    dp[i][j] = Math.min(dp[i][j], candidate);
-                }
-            }
-        }
-            
-        System.out.print(dp[n][m]);
         
+        int ans = MAX_A;
+        for (int i = 1; i <= MAX_A; i++) {
+            // 구간의 합의 최댓값이 i일 때
+
+            boolean possible = true; // 구간을 나눌 수 있는지
+            int section = 1; // 나뉘어져야 하는 구간의 개수
+
+            int cnt = 0;
+            for (int j = 0; j < n; j++) {
+                // 숫자 하나가 i보다 크면 구간을 나눌 수 없음
+                if (a[j] > i) {
+                    possible = false;
+                    break;
+                }
+
+                // j번째 숫자가 들어갔을 때 i보다 커지면
+                // j번째 숫자부터 다음 구간으로 만들기
+                if (cnt + a[j] > i) {
+                    cnt = 0;
+                    section++;
+                }
+
+                // 이번 구간에 j번째 숫자 집어 넣기
+                cnt += a[j];
+            }
+
+            if (possible && section <= m) {
+                ans = i;
+                break;
+            }
+        }
+
+        System.out.print(ans);
     }
 }
