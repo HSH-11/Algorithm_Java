@@ -43,7 +43,7 @@ public class Main {
             // 미열람 인원 수가 p번째 메시지의 미열람 인원 수보다 크거나 같은 
             // 메시지를 한 번이라도 보냈다면 그 이후에 메시지를 보냈다는 거니 확실하게 p번째 메시지를 읽었음
             for (int j = 0; j < M; j++) {
-                if (u[j] >= u[p - 1] &&  c[j] == person)
+                if (u[j] >= u[p - 1] && c[j] == person)
                     read = true;
             }
 
