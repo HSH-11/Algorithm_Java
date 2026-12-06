@@ -1,58 +1,21 @@
-
 import java.util.*;
+
+// 모든 사람은 처음부터 참여자이고 참여 중일 때는 그 시점 이전의 모든 메시지를 읽으므로, 각 사람이 읽은 메시지는 항상 1번째부터 이어지는 구간이다.
+// 그러므로 메시지 번호가 커질수록 그 메시지를 읽은 사람의 집합은 줄어들기만 하고, 미열람 인원 수는 감소하지 않는다.
+
+// 이 성질을 이용하면
+// 사람 c가 보낸 메시지 중 uj >= up인 메시지 j가 하나라도 있으면, c는 p번째 메시지를 확실히 읽었다
+// 1) j >= P인 경우
+//    c는 메시지 j를 보냈으므로 그 시점 이전의 모든 메시지를 읽었고, 여기에는 p번째 메시지가 포함
+// 2) j < p인 경우
+//    u가 비감소이므로 uj >= up는 uj = up를 뜻한다. 두 메시지의 독자 집합은 서로 포함 관계이면서 크기가 같으므로 완전히 같은 집합이고, c는 메시지 j의 독자이면서 p번째 메시지의 독자이기도 함.
 
 public class Main {
 
+    static final int MAX_M = 100;
     static int N, M, p;
-    static int[] last;
-    static int[] cnt;
-
-    // 특정 사람이 특정 시점에 미열람이 되는 것이 가능한지 검사
-    static boolean possible(int person, int time) {
-
-        int[] people = new int[N - 1];
-        int idx = 0;
-
-        // 해당 사람을 제외한 나머지 사람들의 마지막 작성 시점
-        for (int i = 0; i < N; i++) {
-            if (i == person) continue;
-            people[idx++] = last[i];
-        }
-
-        // 특정 사람이 time 시점에 미열람이 되도록 배정
-        int[] slots = new int[N - 1];
-        idx = 0;
-
-        for (int i = 0; i <= M; i++) {
-            int count = cnt[i];
-
-            if (i == time) {
-                count--;
-            }
-
-            if (count < 0) return false;
-
-            for (int j = 0; j < count; j++) {
-                slots[idx++] = i;
-            }
-        }
-
-        // 모든 사람에게 배정할 시점이 있어야 함
-        if (idx != N - 1) return false;
-
-        Arrays.sort(people);
-        Arrays.sort(slots);
-
-        // 마지막 작성 시점보다 빠른 시점에
-        // 미열람이 되는 경우가 있는지 검사
-        for (int i = 0; i < N - 1; i++) {
-            if (people[i] > slots[i]) {
-                return false;
-            }
-        }
-
-        return true;
-    }
+    static char[] c = new char[MAX_M];
+    static int[] u = new int[MAX_M];
 
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
@@ -61,47 +24,33 @@ public class Main {
         M = sc.nextInt();
         p = sc.nextInt();
 
-        last = new int[N];
-        int[] unread = new int[M + 1];
-
-        for (int i = 1; i <= M; i++) {
-            char c = sc.next().charAt(0);
-            unread[i] = sc.nextInt();
-
-            last[c - 'A'] = i;
+        for(int i = 0; i < M; i++) {
+            c[i] = sc.next().charAt(0);
+            u[i] = sc.nextInt();
         }
 
-        // 각 시점별 미열람 시작 인원수
-        cnt = new int[M + 1];
-
-        int prev = 0;
-
-        for (int i = 1; i <= M; i++) {
-            cnt[i - 1] = unread[i] - prev;
-            prev = unread[i];
+        // 모두 읽은 채팅이라면 읽지 않은 사람은 없습니다.
+        if(u[p - 1] == 0) {
+            System.out.println();
+            System.exit(0);
         }
 
-        // 마지막 메시지 이후 미열람이 되는 사람
-        cnt[M] = N - unread[M];
+        for (int i = 0; i < N; i++) {
+            // read는 확실하게 채팅을 읽었으면 true
+            char person = (char) ((int)'A' + i);
+            boolean read = false;
 
-        StringBuilder sb = new StringBuilder();
-
-        // 각 사람이 p번째 메시지를 읽지 않았을 가능성 검사
-        for (int person = 0; person < N; person++) {
-
-            // 마지막 작성 메시지 이후부터 p번째 메시지 이전까지
-            for (int t = last[person]; t < p; t++) {
-
-                if (cnt[t] == 0) continue;
-
-                if (possible(person, t)) {
-                    sb.append((char)('A' + person)).append(" ");
-                    break;
-                }
+            // 미열람 인원 수가 p번째 메시지의 미열람 인원 수보다 크거나 같은 
+            // 메시지를 한 번이라도 보냈다면 그 이후에 메시지를 보냈다는 거니 확실하게 p번째 메시지를 읽었음
+            for (int j = 0; j < M; j++) {
+                if (u[j] >= u[p - 1] &&  c[j] == person)
+                    read = true;
             }
-        }
 
-        System.out.println(sb);
-        sc.close();
+            if (read == false)
+                System.out.print(person + " ");
+        }  
+
+        System.out.println();
     }
 }
