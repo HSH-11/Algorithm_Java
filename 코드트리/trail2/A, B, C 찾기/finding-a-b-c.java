@@ -10,23 +10,10 @@ public class Main {
         
         Arrays.sort(arr);
 
-        int total = arr[6];
-        int a = 0;
-        int b = 0;
-        int c = 0;
+        int a = arr[0];
+        int b = arr[1];
+        int c = arr[6] - a - b;
 
-        for (int i = 0; i < 7; i++) {
-            for (int j = i + 1; j < 7; j++) {
-                for (int k = j + 1; k < 7; k++) {
-                    if (arr[i] + arr[j] + arr[k] == total) {
-                        a = arr[i]; 
-                        b = arr[j];
-                        c = arr[k];
-                        System.out.print(a + " " + b + " " + c);
-                        return;                
-                    }
-                }
-            }
-        }
+        System.out.println(a + " " + b + " " + c);
     }
 }
