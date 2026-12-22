@@ -16,9 +16,13 @@ public class Main {
             }
         }
 
-        for (int r = 0; r < n - 2; r++) {
-            for (int c = 0; c < n - 2; c++) {
-                int cnt = count(r, c);
+        for (int r = 0; r < n; r++) {
+            for (int c = 0; c < n; c++) {
+
+                if (r + 2 >= n || c + 2 >= n)
+                    continue;
+
+                int cnt = getNumOfCoin(r, c);
                 result = Math.max(result, cnt);
             }
         }
@@ -27,14 +31,11 @@ public class Main {
         
     }
 
-    // public static boolean inRange (int x, int y) {
-    //     return ( x >= 0 && x + 2 < n && y >= 0 && y + 2 < n);
-    // }
 
-    public static int count (int x, int y) {
+    public static int getNumOfCoin (int r, int c) {
         int cnt = 0;
-        for (int i = x; i <= x + 2; i++) {
-            for (int j = y; j <= y + 2; j++) {
+        for (int i = r; i <= r + 2; i++) {
+            for (int j = c; j <= c + 2; j++) {
                 if (grid[i][j] == 1)
                     cnt++;
             }
