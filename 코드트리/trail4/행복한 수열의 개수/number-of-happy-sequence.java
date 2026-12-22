@@ -5,6 +5,8 @@ public class Main {
     static int n, m;
     static int[][] grid;
 
+    static int[] seq = new int[100];
+
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
         
@@ -17,61 +19,43 @@ public class Main {
                 grid[i][j] = sc.nextInt();
         
         
-        int cnt = 0;
+        int numHappy = 0;
 
-        // 가로
+        // 가로로 행복한 수열의 수 카운트
         for (int i = 0; i < n; i++) {
-            int prev = 0;
-            int len = 1;
-            for (int j = 0; j < n; j++) {
-                if (grid[i][j] == prev) {
-                    len++;
-                    if (len >= m) {
-                        cnt++;
-                        break;
-                    }
-                    continue;
-                }
+            for (int j = 0; j < n; j++) 
+                seq[j] = grid[i][j];
 
-                if (len >= m) {
-                    cnt++;
-                    break;        
-                }
-
-                prev = grid[i][j];
-                len = 1;
-
-            }
+            if (isHappySequence())
+                numHappy++; 
         }
 
-        for (int i = 0; i < n; i++) {
-            int prev = 0;
-            int len = 1;
-            for (int j = 0; j < n; j++) {
-                if (grid[j][i] == prev) {
-                    len++;
-                    if (len >= m) {
-                        cnt++;
-                        break;
-                    }
-                    continue;
-                }
+        // 세로로 행복한 수열의 수 카운트
+        for (int j = 0; j < n; j++) {
+            for (int i = 0; i < n; i++) 
+                seq[i] = grid[i][j];
 
-                if (len >= m) {
-                    cnt++;
-                    break;          
-                }
-        
-                prev = grid[j][i];
-                len = 1;
-
-            }
-
+            if (isHappySequence())
+                numHappy++; 
         }
 
-        System.out.print(cnt);
+        System.out.print(numHappy);
         
     }
 
-    
+    public static boolean isHappySequence() {
+        // 주어진 seq가 행복한 수열인지 판단
+        int consecutiveCount = 1, maxCcnt = 1;
+        for (int i = 1; i < n; i++) {
+            if (seq[i - 1] == seq[i])
+                consecutiveCount++;
+            else
+                consecutiveCount = 1;
+            
+            maxCcnt = Math.max(maxCcnt, consecutiveCount);
+        }
+
+        // 최대로 연속한 횟수가 m이상이면 true를 반환
+        return maxCcnt >= m;
+    }
 }
