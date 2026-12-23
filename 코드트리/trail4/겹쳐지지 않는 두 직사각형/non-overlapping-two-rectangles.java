@@ -1,81 +1,57 @@
+
 import java.util.Scanner;
 
 public class Main {
+
+    static int n, m;
+    static int[][] grid;
+    static long[][] prefix;
+
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
-        int n = sc.nextInt();
-        int m = sc.nextInt();
-        int[][] grid = new int[n][m];
+
+        n = sc.nextInt();
+        m = sc.nextInt();
+
+        grid = new int[n][m];
+        prefix = new long[n + 1][m + 1];
+
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < m; j++) {
                 grid[i][j] = sc.nextInt();
             }
         }
 
-        int ans = Integer.MIN_VALUE;
-        
-        // 첫 번째 직사각형 시작 위치
+        // 2차원 누적합 생성
+        makePrefixSum();
+
+        long ans = Long.MIN_VALUE;
+
+        // 첫 번째 직사각형
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < m; j++) {
+                for (int k = i; k < n; k++) {
+                    for (int l = j; l < m; l++) {
 
-                // 두 번째 직사각형 시작 위치
-                for (int k = 0; k < n; k++) { 
-                    for (int l = 0; l < m; l++) {
+                        // 두 번째 직사각형
+                        for (int a = 0; a < n; a++) {
+                            for (int b = 0; b < m; b++) {
+                                for (int c = a; c < n; c++) {
+                                    for (int d = b; d < m; d++) {
 
-                        // 첫 번째 직사각형의 높이와 너비
-                        for (int h1 = 1; h1 <= n; h1++) {
-                            for (int w1 = 1; w1 <= m; w1++) {
-
-                                // 첫 번째 사각형의 좌표
-                                int r1 = i;
-                                int c1 = j;
-                                int r2 = i + h1 - 1;
-                                int c2 = j + w1 - 1;
-
-                                // 범위 검사
-                                if (r2 >= n || c2 >= m)
-                                    continue;
-                           
-                                // 두 번째 직사각형의 높이와 너비 
-                                for (int h2 = 1; h2 <= n; h2++) {
-                                    for (int w2 = 1; w2 <= m; w2++) {
-                                        
-                                        // 두 번째 직사각형 좌표
-                                        int r3 = k;
-                                        int c3 = l;
-                                        int r4 = k + h2 - 1;
-                                        int c4 = l + w2 - 1;
-
-                                        // 범위 검사
-                                        if (r4 >= n || c4 >= m)
-                                            continue;
-
-                                        // 두 직사각형이 겹치면 제외
+                                        // 겹치는 경우 제외
                                         if (isOverlapped(
-                                            r1, c1, r2, c2,
-                                            r3, c3, r4, c4
+                                            i, j, k, l,
+                                            a, b, c, d
                                         )) {
                                             continue;
                                         }
 
-                                        // 첫 번째 직사각형의 합
-                                        int sum = 0;
+                                        // 두 직사각형의 합
+                                        long sum1 = rectSum(i, j, k, l);
+                                        long sum2 = rectSum(a, b, c, d);
 
-                                        for (int x = r1; x <= r2; x++) {
-                                            for (int y = c1; y <= c2; y++) {
-                                                sum += grid[x][y];
-                                            }
-                                        }
-
-                                        // 두 번째 직사각형의 합
-                                        for (int x = r3; x <= r4; x++) {
-                                            for (int y = c3; y <= c4; y++) {
-                                                sum += grid[x][y];
-                                            }
-                                        }
-
-                                        ans = Math.max(ans, sum);
-
+                                        ans = Math.max(ans, sum1 + sum2);
                                     }
                                 }
                             }
@@ -84,17 +60,36 @@ public class Main {
                 }
             }
         }
-        
-        System.out.print(ans);
 
+        System.out.println(ans);
     }
 
-    
+    // 2차원 누적합 생성
+    public static void makePrefixSum() {
+        for (int i = 1; i <= n; i++) {
+            for (int j = 1; j <= m; j++) {
+                prefix[i][j] =
+                    grid[i - 1][j - 1]
+                    + prefix[i - 1][j]
+                    + prefix[i][j - 1]
+                    - prefix[i - 1][j - 1];
+            }
+        }
+    }
+
+    // 직사각형 내부 합 O(1)
+    public static long rectSum(int x1, int y1, int x2, int y2) {
+        return prefix[x2 + 1][y2 + 1]
+             - prefix[x1][y2 + 1]
+             - prefix[x2 + 1][y1]
+             + prefix[x1][y1];
+    }
+
+    // 두 직사각형이 겹치는지 확인 O(1)
     public static boolean isOverlapped(
         int r1, int c1, int r2, int c2,
         int r3, int c3, int r4, int c4
     ) {
-        // 겹치지 않는 경우
         if (r2 < r3 || r4 < r1 ||
             c2 < c3 || c4 < c1) {
             return false;
