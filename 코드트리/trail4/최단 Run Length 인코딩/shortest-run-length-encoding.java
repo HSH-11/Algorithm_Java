@@ -15,14 +15,14 @@ public class Main {
         int ans = Integer.MAX_VALUE;
 
         for (int k = 0; k < n; k++) {
-            ans = Math.min(ans, encoding());
+            ans = Math.min(ans, runLengthEncoding());
         }
         
         System.out.print(ans);
 
     }
 
-    public static int encoding() {
+    public static int runLengthEncoding() {
 
         // 오른쪽 shift
         shift();
