@@ -1,4 +1,8 @@
-import java.util.Scanner;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.StringTokenizer;
+
 public class Main {
 
     static int[][] grid;
@@ -11,37 +15,51 @@ public class Main {
     static int[] dx = {-1, -1, 1, 1};
     static int[] dy = {1, -1, -1, 1};
 
+    public static void main(String[] args) throws IOException {
 
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        n = sc.nextInt();
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+
+        n = Integer.parseInt(br.readLine());
         grid = new int[n + 1][n + 1];
 
-        for (int i = 1; i <= n; i++)
-            for (int j = 1; j <= n; j++)
-                grid[i][j] = sc.nextInt();
-     
-        int r = sc.nextInt();
-        int c = sc.nextInt();
+        for (int i = 1; i <= n; i++) {
+            StringTokenizer st = new StringTokenizer(br.readLine());
 
-        int m1 = sc.nextInt();
-        int m2 = sc.nextInt();
-        int m3 = sc.nextInt();
-        int m4 = sc.nextInt();
+            for (int j = 1; j <= n; j++) {
+                grid[i][j] = Integer.parseInt(st.nextToken());
+            }
+        }
 
-        int dir = sc.nextInt(); // 0 : 반시계 1 : 시계
+        StringTokenizer st = new StringTokenizer(br.readLine());
+
+        int r = Integer.parseInt(st.nextToken());
+        int c = Integer.parseInt(st.nextToken());
+
+        int m1 = Integer.parseInt(st.nextToken());
+        int m2 = Integer.parseInt(st.nextToken());
+        int m3 = Integer.parseInt(st.nextToken());
+        int m4 = Integer.parseInt(st.nextToken());
+
+        int dir = Integer.parseInt(st.nextToken());
 
         rotate(r, c, m1, m2, m3, m4, dir);
 
+        StringBuilder sb = new StringBuilder();
+
         for (int i = 1; i <= n; i++) {
             for (int j = 1; j <= n; j++) {
-                System.out.print(grid[i][j] + " ");
+                sb.append(grid[i][j]).append(" ");
             }
-            System.out.println();
+            sb.append("\n");
         }
+
+        System.out.print(sb);
     }
 
-    public static void rotate(int r, int c, int m1, int m2, int m3, int m4, int dir) {
+    public static void rotate(int r, int c,
+                              int m1, int m2, int m3, int m4,
+                              int dir) {
+
         int[] dist = {m1, m2, m3, m4};
 
         int len = m1 + m2 + m3 + m4;
@@ -79,13 +97,11 @@ public class Main {
 
             if (dir == Clockwise) {
                 nextIdx = (i + 1) % len;
-            }
-            else {
+            } else {
                 nextIdx = (i - 1 + len) % len;
             }
 
             grid[rows[i]][cols[i]] = temp[nextIdx];
         }
     }
-    
 }
