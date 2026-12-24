@@ -1,38 +1,56 @@
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.util.Scanner;
+import java.util.StringTokenizer;
 public class Main {
 
-    static int n, m;
+    static int n, m, q;
     static int[][] building;
+    static int[][] tempArr;
 
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        n = sc.nextInt();
-        m = sc.nextInt();
+    static BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
 
-        int q = sc.nextInt();
+    static StringTokenizer st;
+
+    public static int nextInt() throws IOException {
+        while (st == null || !st.hasMoreTokens())
+            st = new StringTokenizer(br.readLine());
+
+        return Integer.parseInt(st.nextToken());
+    }
+
+    public static void main(String[] args) throws IOException {
         
+        n = nextInt();
+        m = nextInt();
+        q = nextInt();
+
         building = new int[n + 1][m + 1];
+        tempArr = new int[n + 1][m + 1];
 
-        for (int i = 1; i <= n; i++)
-            for (int j = 1; j <= m; j++)
-                building[i][j] = sc.nextInt();
-
-        int[][] queries = new int[q][4];
-        for (int i = 0; i < q; i++)
-            for (int j = 0; j < 4; j++)
-                queries[i][j] = sc.nextInt();
-
-
-        for (int i = 0; i < q; i++) {
-
-            // 바람에 따른 이동
-            shift(queries[i][0], queries[i][1], queries[i][2], queries[i][3]);
-
-            // 평균값 변화
-            average(queries[i][0], queries[i][1], queries[i][2], queries[i][3]);
-
+        for (int i = 1; i <= n; i++) {
+            for (int j = 1; j <= m; j++) {
+                building[i][j] = nextInt();
+            }
         }
 
+        // 쿼리 입력 및 실행
+        while (q-- > 0) {
+
+            int r1 = nextInt();
+            int c1 = nextInt();
+            int r2 = nextInt();
+            int c2 = nextInt();
+
+            // 테두리 회전
+            shift(r1, c1, r2, c2);
+
+            // 평균값 갱신
+            average(r1, c1, r2, c2);
+        }
+
+        // 출력
         StringBuilder sb = new StringBuilder();
 
         for (int i = 1; i <= n; i++) {
@@ -46,82 +64,79 @@ public class Main {
     
     }
 
+    // 자신과 상하좌우의 평균 계산
+    public static int getAverage(int x, int y) {
+
+        int[] dx = {0, -1, 1, 0, 0};
+        int[] dy = {0, 0, 0, -1, 1};
+
+        int sum = 0;
+        int cnt = 0;
+
+        for (int d = 0; d < 5; d++) {
+
+            int nx = x + dx[d];
+            int ny = y + dy[d];
+
+            if (!inRange(nx, ny))
+                continue;
+            
+            sum += building[nx][ny];
+            cnt++;
+        }
+        
+        return sum / cnt;
+    }
+
+    // 직사각형 내부 평균값 갱신 (동시 갱신으로 임시 배열 사용)
     public static void average(int r1, int c1, int r2, int c2) {
-        int[][] temp = new int[n + 1][m + 1];
 
-        int[] dx = {-1, 0, 1, 0};
-        int[] dy = {0, 1, 0, -1};
-
-        // temp 배열에 평균 계산한 값 저장
+        // Step 1. 평균값 계산
         for (int i = r1; i <= r2; i++) {
             for (int j = c1; j <= c2; j++) {
-                int cnt = 1;
-                int sum = building[i][j];
-                
-                for (int d = 0; d < 4; d++) {
-                    int cx = i + dx[d];
-                    int cy = j + dy[d];
-
-                    // 경계 조사
-                    if (cx <= 0 || cx > n || cy <= 0 || cy > m)
-                        continue;
-                    
-                    sum += building[cx][cy];
-                    cnt++;
-                }
-
-                temp[i][j] = sum / cnt;
+                tempArr[i][j] = getAverage(i, j);
             }
         }
 
-        // temp 배열의 계산한 값을 원본에 반영
+        // Step 2. 원본 배열에 반영
         for (int i = r1; i <= r2; i++) {
             for (int j = c1; j <= c2; j++) {
-                building[i][j] = temp[i][j];
+                building[i][j] = tempArr[i][j];
             }
         }
-    } 
+    }
 
+
+    // 직사각형 테두리 시계 방향 회전 (in-place)
     public static void shift(int r1, int c1, int r2, int c2) {
 
-        int h = r2 - r1;
-        int w = c2 - c1;
+        int temp = building[r1][c1];
 
-        int[] dist = {w, h, w, h};
-
-        // 시계방향
-        int[] dx = {0, 1, 0, -1};
-        int[] dy = {1, 0, -1, 0};
-
-        int len = (w + 1) * 2 + (h - 1) * 2;
-        int[] temp = new int[len];
-
-        // 회전할 테두리 좌표 저장
-        int[] rows = new int[len];
-        int[] cols = new int[len];
-
-        int x = r1;
-        int y = c1;
-        int idx = 0;
-
-        // 테두리 순회
-        for (int d = 0; d < 4; d++) {
-            for (int i = 0; i < dist[d]; i++) {
-
-                rows[idx] = x;
-                cols[idx] = y;
-                temp[idx] = building[x][y];
-
-                idx++;
-
-                x += dx[d];
-                y += dy[d];
-            }
+        // 왼쪽 열 위로 이동
+        for (int i = r1; i < r2; i++) {
+            building[i][c1] = building[i + 1][c1];
         }
 
-        // 회전에 따른 값 이동
-        for (int i = 0; i < len; i++)
-            building[rows[i]][cols[i]] = temp[(i - 1 + len) % len]; 
+        // 아래 행 왼쪽으로 이동
+        for (int j = c1; j < c2; j++) {
+            building[r2][j] = building[r2][j + 1]; 
+        }
+
+        // 오른쪽 열 아래로 이동
+        for (int i = r2; i > r1; i--) {
+            building[i][c2] = building[i - 1][c2];
+        }
+
+        // 위쪽 행 오른쪽으로 이동
+        for (int j = c2; j > c1; j--) {
+            building[r1][j] = building[r1][j - 1];;
+        }
+
+        building[r1][c1 + 1] = temp;
         
+    }
+
+    public static boolean inRange(int x, int y) {
+        return x >= 1 && x <= n && y >= 1 && y <= m;
     }
 }
