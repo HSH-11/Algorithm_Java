@@ -6,6 +6,11 @@ public class Main {
     static int[][] grid;
     static int[][] nextGrid;
 
+    static int[] numbers;
+    static int[] temp;
+
+    static int size;
+
 
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
@@ -16,22 +21,50 @@ public class Main {
         grid = new int[n][n];
         nextGrid = new int[n][n];
 
+        numbers = new int[n];
+        temp = new int[n];
+
         for (int i = 0; i < n; i++)
             for (int j = 0; j < n; j++)
                 grid[i][j] = sc.nextInt();
+        
+        // 최초 폭발 처리
+        simulate();
 
+        // K번 회전 및 폭발 처리
         for (int i = 0; i < k; i++) {
-            drop();
             rotate();
-            gravity(); // 회전된 방향 기준으로 중력 적
+            simulate();
         }
-
-        // 마지막 회전 이후 폭발 및 중력 반복
-        drop();
 
         System.out.print(countBombs());
     }
 
+
+    // 전체 열에 대해 폭발 시뮬레이션
+    public static void simulate() {
+
+        for (int col = 0; col < n; col++) {
+
+            copyColumn(col);
+
+            explode();
+
+            copyResult(col);
+        }
+    }
+
+    // 특정 열을 1차원 배열로 복사
+    public static void copyColumn(int col) {
+
+        size = 0;
+
+        for (int i = 0; i < n; i++) {
+            if (grid[i][col] != 0) {
+                numbers[size++] = grid[i][col];
+            }
+        }
+    }
 
     // 시계방향 90도 회전한다.
     public static void rotate() {
@@ -41,98 +74,73 @@ public class Main {
             for (int j = 0; j < n; j++)
                 nextGrid[i][j] = grid[n - j - 1][i];
 
-        // nextGrid를 grid에 옮긴다
-        copyGrid();
-        
-    }
-
-    // nextGrid를 grid에 복사
-    public static void copyGrid() {
-
+       // 회전 결과 복사
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
                 grid[i][j] = nextGrid[i][j];
             }
-        }
+        }       
     }
 
-    // 폭발과 중력을 안정 상태까지 반복
-    public static void drop() {
-        
-        while (true) {
-            boolean exploded = explode();
+    // 연속된 폭탄 폭발
+    public static void explode() {
 
-            if (!exploded)
-                break;
-            
-            gravity();
-        }      
-    }
+        boolean exploded;
 
-    // 세로 방향으로 m개 이상 연속된 폭탄 제거
-    public static boolean explode() {
+        do {
+            exploded = false;
 
-        boolean exploded = false;
-        
-        for (int j = 0; j < n; j++) {
+            int write = 0;
+            int read = 0;
 
-            int idx = 0;
+            while (read < size) {
 
-            while (idx < n) {
+                int end = read + 1;
 
-                if (grid[idx][j] == 0) {
-                    idx++;
-                    continue;
-                }
-
-                int end = idx + 1;
-
-                while (end < n && grid[idx][j] == grid[end][j]) {
+                // 같은 숫자가 연속되는 구간 탐색
+                while (end < size &&
+                       numbers[read] == numbers[end]) {
                     end++;
                 }
 
-                if (end - idx >= m) {            
-                    for (int i = idx; i < end; i++) {
-                        grid[i][j] = 0;
-                    }
-
+                // M개 이상이면 제거
+                if (end - read >= m) {
                     exploded = true;
+                } else {
+                    // 폭발하지 않은 숫자만 temp에 저장
+                    for (int i = read; i < end; i++) {
+                        temp[write++] = numbers[i];
+                    }
                 }
 
-                idx = end;
+                read = end;
             }
-        }
 
-        return exploded;
+            // 생존한 폭탄 복사
+            size = write;
+
+            for (int i = 0; i < size; i++) {
+                numbers[i] = temp[i];
+            }
+
+        } while (exploded);
     }
 
-    // 폭탄을 아래쪽으로 이동
-    public static void gravity() {
+    // 폭발 결과를 원본 격자에 반영
+    // 아래쪽부터 채우기
+    public static void copyResult(int col) {
 
-        // nextGrid 초기화
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < n; j++) {
-                nextGrid[i][j] = 0;
+        int idx = size - 1;
+
+        for (int i = n - 1; i >= 0; i--) {
+
+            if (idx >= 0) {
+                grid[i][col] = numbers[idx--];
+            } else {
+                grid[i][col] = 0;
             }
         }
-
-        // 아래쪽부터 폭탄 채우기
-        for (int j = 0; j < n; j++) {
-
-            int write = n - 1;
-
-            for (int i = n - 1; i >= 0; i--) {
-                if (grid[i][j] != 0) {
-                    nextGrid[write][j] = grid[i][j];
-                    write--;
-                }
-            }
-        }
-
-        copyGrid();
-
     }
-
 
     // 남은 폭탄 개수 계산
     public static int countBombs() {
