@@ -18,22 +18,11 @@ public class Main {
 
         int ans = 0;
 
-        // 위쪽 테두리 -> 아래(0)
-        for (int c = 0; c < n; c++) {
-            ans = Math.max(ans, simulate(0, c, 0));
-        }
-
-        // 오른쪽 테두리 -> 왼쪽(1)
-        for (int r = 0; r < n; r++) {
-            ans = Math.max(ans, simulate(r, n - 1, 1));
-        }
-        // 아래쪽 테두리 -> 위(2)
-        for (int c = 0; c < n; c++) {
-            ans = Math.max(ans, simulate(n - 1, c, 2));
-        }
-        // 왼쪽 테두리 -> 오른쪽(3)
-        for (int r = 0; r < n; r++) {
-            ans = Math.max(ans, simulate(r, 0, 3));
+        for (int i = 0; i < n; i++) {
+            ans = Math.max(ans, simulate(0, i, 0));         // 위 -> 아래
+            ans = Math.max(ans, simulate(i, n - 1, 1));     // 오른쪽 -> 왼쪽
+            ans = Math.max(ans, simulate(n - 1, i, 2));     // 아래 -> 위
+            ans = Math.max(ans, simulate(i, 0, 3));         // 왼쪽 -> 오른쪽
         }
 
         System.out.println(ans);
@@ -44,13 +33,13 @@ public class Main {
         int time = 1;
 
         while (inRange(x, y)) {
-            time++;
             if (grid[x][y] != 0) {
                 dir = switchDir(dir, grid[x][y]);
             }
 
             x += DX[dir];
             y += DY[dir];
+            time++;
         }
 
         return time;
@@ -65,33 +54,18 @@ public class Main {
         // 위(2) -> 오른쪽(3)
         // 오른쪽(3) -> 위(2)
         if (cell == 1) {
-            if (d == 0)
-                d = 1;
-            else if (d == 1)
-                d = 0;
-            else if (d == 2)
-                d = 3;
-            else
-                d = 2;
+            return d ^ 1;
         }
         // Cell (2) : '\'
         // 아래(0) -> 오른쪽(3)
         // 왼쪽(1) -> 위(2)
         // 위(2) -> 왼쪽(1)
         // 오른쪽(3) -> 아래(0)
-        else {
-            if (d == 0)
-                d = 3;
-            else if (d == 1)
-                d = 2;
-            else if (d == 2)
-                d = 1;
-            else
-                d = 0;
+        if (cell == 2) {
+            return 3 - d;
         }
 
-        return d;
-
+        throw new IllegalArgumentException("Unknown cell type: " + cell);
     }
 
     private static boolean inRange(int x, int y) {
