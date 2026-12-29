@@ -33,10 +33,10 @@ public class Main {
             nextCount = new int[n][n];
 
             // 2. 구슬을 이동 시켜 그 다음 위치에 1 증가
-            move();
+            moveAll();
 
             // 3. Next Count의 2이상 값들은 모두 0으로 변경
-            update();
+            removeDuplicateMarbles();
 
         }
 
@@ -53,7 +53,7 @@ public class Main {
         
     }
 
-    private static void move() {
+    private static void moveAll() {
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
                 if (count[i][j] == 0)
@@ -81,7 +81,7 @@ public class Main {
         }
     }
     
-    private static void update() {
+    private static void removeDuplicateMarbles() {
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++ ) {
                 if (nextCount[i][j] > 1)
