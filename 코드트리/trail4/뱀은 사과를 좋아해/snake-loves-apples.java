@@ -2,10 +2,14 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Scanner;
 public class Main {
-    static int[][] grid;
-    static int n;
-    static int T;
-    static Deque<int[]> dq;
+    // 0: U, 1: D, 2: R, 3: L
+    private static final int[] DX = {-1, 1, 0, 0};
+    private static final int[] DY = {0, 0, 1, -1};
+
+    private static int n;
+    private static int elapsed;
+    private static int[][] grid;
+    private static Deque<int[]> snake = new ArrayDeque<>();
 
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
@@ -14,108 +18,80 @@ public class Main {
         int k = sc.nextInt();
 
         grid = new int[n][n];
-        dq = new ArrayDeque<>();
-        T = 0;
-        dq.addFirst(new int[]{0, 0});
+        snake.addFirst(new int[]{0, 0});
 
         for (int i = 0; i < m; i++) {
             int x = sc.nextInt() - 1;
             int y = sc.nextInt() - 1;
-            // 사과 표시(1)
-            grid[x][y] = 1;
+            grid[x][y] = 1; // 사
         }
 
         for (int i = 0; i < k; i++) {
-            char d = sc.next().charAt(0);
-            int p = sc.nextInt();
+            int dir = toDir(sc.next().charAt(0));
+            int steps = sc.nextInt();
 
-            for (int j = 0; j < p; j++) {
-                if (!simulate(d)) {
-                    System.out.print(T);
+            for (int j = 0; j < steps; j++) {
+                elapsed++;
+                if (!step(dir)) {
+                    System.out.print(elapsed);
                     return;
                 }
             }
         }
 
-        System.out.print(T);
+        System.out.print(elapsed);
     }
 
-    // 머리와 꼬리를 따로 관리?
-    public static boolean simulate(char d) {
-        int dir = 0;
-
-        if (d == 'U')
-            dir = 0;
-        else if (d == 'D')
-            dir = 1;
-        else if (d == 'R')
-            dir = 2;
-        else
-            dir = 3;
-        
-        // 이동
-        boolean canMove = move(dir);
-        T++;
-
-        if (!canMove)
-            return false;
-        
     
-        return true;
-    }
+    private static boolean step(int dir) {
+        int[] head = snake.peekFirst();
+        int nx = head[0] + DX[dir];
+        int ny = head[1] + DY[dir];
 
-    public static boolean move(int dir) {
-        // U D R L
-        int[] dx = {-1, 1, 0, 0}; 
-        int[] dy = {0, 0, 1, -1};
-
-        int[] head = dq.peekFirst();
-        int headX = head[0];
-        int headY = head[1];
-
-        int nx = headX + dx[dir];
-        int ny = headY + dy[dir];
-
-        // 격자를 벗어나는 경우 종료
-        if (!inRange(nx, ny))
+        if (!inRange(nx, ny)) {
             return false;
-    
-        // 해당 자리에 사과가 있는지 파악
-        if (grid[nx][ny] == 1) {
-            // 꼬리 삭제 X
-            // 머리 갱신
-            dq.addFirst(new int[]{nx, ny});
+        }
+
+        boolean hasApple = grid[nx][ny] == 1;
+        if (hasApple) {
             grid[nx][ny] = 0;
-        }
-        else {
-            // 꼬리 삭제 O
-            if (dq.size() == 1) {
-                dq.pollLast();
-            }
-            else {
-                dq.pollLast();
-                if (isOverlapped(nx, ny))
-                    return false;
-            }
-
-            dq.addFirst(new int[]{nx, ny});
+        } else {
+            snake.pollLast();
         }
 
+        if (isOverlapped(nx, ny)) {
+            return false;
+        }
+
+        snake.addFirst(new int[]{nx, ny});
         return true;
     }
 
-    public static boolean isOverlapped(int hx, int hy) {
-        for (int[] pos : dq) {
-            if (pos[0] == hx && pos[1] == hy)
+    private static boolean isOverlapped(int x, int y) {
+        for (int[] pos : snake) {
+            if (pos[0] == x && pos[1] == y) {
                 return true;
+            }
         }
-
         return false;
-
+    }
+    
+    private static int toDir(char d) {
+        switch (d) {
+            case 'U':
+                return 0;
+            case 'D':
+                return 1;
+            case 'R':
+                return 2;
+            case 'L':
+                return 3;
+            default:
+                throw new IllegalArgumentException("Unknown direction: " + d);
+        }
     }
 
-    
-    public static boolean inRange(int r, int c) {
+    private static boolean inRange(int r, int c) {
         return 0 <= r && r < n && 0 <= c && c < n;
     }
 }
