@@ -61,11 +61,10 @@ public class Main {
                 }
 
                 // 가장 큰 값과 위치 바꾸기
-                if (maxX != -1) {
-                    int temp = grid[i][j];
-                    grid[i][j] = grid[maxX][maxY];
-                    grid[maxX][maxY] = temp;
-                }
+                int temp = grid[i][j];
+                grid[i][j] = grid[maxX][maxY];
+                grid[maxX][maxY] = temp;
+                
 
                 return;                  
             }
