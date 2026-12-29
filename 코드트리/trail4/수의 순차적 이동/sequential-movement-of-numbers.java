@@ -32,7 +32,8 @@ public class Main {
 
     private static void simulate (int num) {
 
-        // num의 위치 찾고 스위치
+        // num의 위치 찾고 스위치하고 종료
+        // 만약 스위치하고 종료하지 않으면 위치가 갱신된 타겟 넘버를 다시 스위치하는 문제 발생
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
 
