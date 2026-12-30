@@ -1,111 +1,97 @@
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
+
 public class Main {
-    static int N, M;
-    // 0: D, 1: L, 2: U, 3: R
+    // 0: D, 1: L, 2: U, 3: R (0 <-> 2, 1 <-> 3)
     static final int[] DX = {1, 0, -1, 0};
     static final int[] DY = {0, -1, 0, 1};
 
-    static int[][] grid;
-    static int[][] nextGrid;
-    static int[][] dir;
-    static int[][] nextDir;
+    static int N;
+    static int[][] marbleCnt;
+
+    private static class Marble {
+        int x, y, dir;
+
+        Marble(int x, int y, int dir) {
+            this.x = x;
+            this.y = y;
+            this.dir = dir;
+        }
+    }
 
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
         int T = sc.nextInt(); // 테스트케이스 수
+
         while(T-- > 0) {
             N = sc.nextInt();
-            M = sc.nextInt();
+            int M = sc.nextInt();
 
-            grid = new int[N][N];
-            dir = new int[N][N];
+            marbleCnt = new int[N][N];
+            List<Marble> marbles = new ArrayList<>();
 
             for (int i = 0; i < M; i++) {
                 int x = sc.nextInt() - 1;
                 int y = sc.nextInt() - 1;
-                int d = toDir(sc.next().charAt(0));
-
-                // 구슬 위치 및 방향 초기화
-                grid[x][y] = 1;
-                dir[x][y] = d;
+                int dir = toDir(sc.next().charAt(0));
+                marbles.add(new Marble(x, y, dir));
             }
 
-            // 언제까지 게임을 진행해야하는가? 충분한 시간?
-            for (int i = 0; i < N * 2; i++) {
-                // 구슬 이동
-                moveAll();         
-                // 충돌 확인
-                removeDuplicateMarbles();
+            // 언제까지 게임을 진행해야하는가? -> 각 구슬의 처음 시작 상태로 돌아오는 시간
+            int steps = 2 * N;
+            for (int step = 0; step < steps; step++) {
+                marbles = simulateStep(marbles);
             }
             
-            // 최종 구슬 개수 출력
-            int marbles = 0;
-            for (int i = 0; i < N; i++) {
-                for (int j = 0; j < N; j++) {
-                    marbles += grid[i][j];
-                }
-            }
-
-            System.out.println(marbles);
+            System.out.println(marbles.size());
         }
     }
 
-    private static void moveAll() {
-        nextGrid = new int[N][N];
-        nextDir = new int[N][N];
+    private static List<Marble> simulateStep(List<Marble> marbles) {
+        moveAll(marbles);
+        return removeDuplicateMarbles(marbles);
+    }
 
-        for (int i = 0; i < N; i++) {
-            for (int j = 0; j < N; j++) {
-                if (grid[i][j] == 0)
-                    continue;
+    private static void moveAll(List<Marble> marbles) {
+        for (Marble marble : marbles) {
+            int nx = marble.x + DX[marble.dir];
+            int ny = marble.y + DY[marble.dir];
 
-                int d = dir[i][j];
-                // 방향에 따른 이동
-                int nx = i + DX[d];
-                int ny = j + DY[d];
-
-                // 벽에 부딪히게 되면 방향만 반대로 뒤집기
-                if (!inRange(nx, ny)) {
-                    nextGrid[i][j]++;
-                    nextDir[i][j] = switchDir(d);
-                }
-                else {
-                    nextGrid[nx][ny]++;
-                    nextDir[nx][ny] = d; // 방향 유지
-                }                
+            if (!inRange(nx, ny)) {
+                marble.dir = switchDir(marble.dir);
+            } else {
+                marble.x = nx;
+                marble.y = ny;
             }
         }
     }
 
-    private static void removeDuplicateMarbles() {
-        for (int i = 0; i < N; i++) {
-            for (int j = 0; j < N; j++) {
-                if (nextGrid[i][j] > 1) {
-                    nextGrid[i][j] = 0;
-                    nextDir[i][j] = 0;
-                }
+    private static List<Marble> removeDuplicateMarbles(List<Marble> marbles) {
+        // 이동한 구슬의 위치의 구슬 개수 증가
+        for (Marble marble : marbles) {
+            marbleCnt[marble.x][marble.y]++;
+        }
+
+        List<Marble> survivors = new ArrayList<>();
+        for (Marble marble : marbles) {
+            if (marbleCnt[marble.x][marble.y] == 1) {
+                survivors.add(marble);
             }
         }
 
-        grid = nextGrid;
-        dir = nextDir;
+        // 다음 턴을 위해 사용한 좌표만 원상복구
+        for (Marble marble : marbles) {
+            marbleCnt[marble.x][marble.y]--;
+        }
 
+        return survivors;
     }
 
-    private static int switchDir(int d) {
-        // D , U
-        if (d == 0 || d == 2) {
-            if (d == 0)
-                return 2;
-            return 0;
-        }
-        // L, R
-        else {
-            if (d == 1)
-                return 3;
-            return 1;
-        }
+    private static int switchDir(int dir) {
+        return dir ^ 2;
     }
+
 
     private static int toDir(char d) {
         switch (d) {
