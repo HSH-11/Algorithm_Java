@@ -14,8 +14,8 @@ public class Main {
     static int answer = 0;
 
     static ArrayList<int[]> bombs = new ArrayList<>();
-    static ArrayList<Integer> curr = new ArrayList<>();
-    static HashSet<String> explodeCells;
+    static int[] chosen;
+    static boolean[][] bombed;
 
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
@@ -28,50 +28,57 @@ public class Main {
             }
         }
 
+        chosen = new int[bombs.size()];
+        bombed = new boolean[n][n];
 
-        dfs(0);
-        
+        dfs(0);        
         System.out.print(answer);
     }
 
     private static void dfs(int cnt) {
         if (cnt == bombs.size()) {
-            // 폭발 
             answer = Math.max(answer, explode());
             return;            
         }
 
         for (int d = 0; d < 3; d++) {
-            curr.add(d);
+            chosen[cnt] = d;
             dfs(cnt + 1);
-            curr.remove(curr.size() - 1);
         }
     }
 
     private static int explode() {
-        explodeCells = new HashSet<>();
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                bombed[i][j] = false;
+            }
+        }
+
+        int count = 0;
 
         for (int i = 0; i < bombs.size(); i++) {
-            int[] pos = bombs.get(i);
-            int x = pos[0];
-            int y = pos[1];
+            int x = bombs.get(i)[0];
+            int y = bombs.get(i)[1];
+            int type = chosen[i];
 
-            explodeCells.add(x + "," + y);
-
-            int type = curr.get(i);
+            if (!bombed[x][y]) {
+                bombed[x][y] = true;
+                count++;
+            }
 
             for (int d = 0; d < 4; d++) {
                 int nx = x + dx[type][d];
                 int ny = y + dy[type][d];
 
-                if (!inRange(nx, ny))
+                if (!inRange(nx, ny) || bombed[nx][ny] == true)
                     continue;
                 
-                explodeCells.add(nx + "," + ny);
+                bombed[nx][ny] = true;
+                count++;
             }
         }
 
-        return explodeCells.size();
+        return count;
     }
 
     private static boolean inRange(int x, int y) {
