@@ -10,7 +10,6 @@ public class Main {
         {0, 0, 0, 0}, {0, 1, 0, -1}, {1, 1, -1, -1}
     };
 
-    static int[] choose;
     static int answer = 0;
 
     static ArrayList<int[]> bombs = new ArrayList<>();
