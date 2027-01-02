@@ -1,9 +1,13 @@
-
 import java.util.Scanner;
+import java.util.Arrays;
 
 public class Main {
+
     static int n, m;
-    static int[] a, b;
+    static int[] a;
+    static int[] b;
+    static Integer[] order;
+
     static int[] selected;
     static int[] original;
 
@@ -13,41 +17,43 @@ public class Main {
         n = sc.nextInt();
         m = sc.nextInt();
 
-        a = new int[m + 1];
-        b = new int[m + 1];
+        a = new int[m];
+        b = new int[m];
+        order = new Integer[m];
 
         selected = new int[m];
-        original = new int[n + 1];
 
         // 가로줄 정보 입력
-        for (int i = 1; i <= m; i++) {
-            a[i] = sc.nextInt();
+        for (int i = 0; i < m; i++) {
+            a[i] = sc.nextInt() - 1;
             b[i] = sc.nextInt();
+
+            order[i] = i;
         }
 
-        // 모든 가로줄을 사용했을 때의 결과 저장
-        for (int i = 1; i <= n; i++) {
-            original[i] = simulateAll(i);
-        }
+        // 높이 순서대로 정렬
+        Arrays.sort(order, (o1, o2) -> Integer.compare(b[o1], b[o2]));
+
+        // 처음 사다리의 결과 저장
+        original = simulateAll();
 
         // 가로줄을 0개부터 m개까지 선택
         for (int cnt = 0; cnt <= m; cnt++) {
-            if (choose(cnt, 0, 1)) {
+            if (choose(cnt, 0, 0)) {
                 System.out.println(cnt);
                 return;
             }
         }
     }
 
-    // 조합으로 가로줄 선택
+     // 조합 생성
     private static boolean choose(int cnt, int depth, int start) {
 
-        // 필요한 개수만큼 선택 완료
         if (depth == cnt) {
             return check(cnt);
         }
 
-        for (int i = start; i <= m; i++) {
+        for (int i = start; i < m; i++) {
             selected[depth] = i;
 
             if (choose(cnt, depth + 1, i + 1)) {
@@ -58,65 +64,59 @@ public class Main {
         return false;
     }
 
-    // 모든 가로줄을 사용한 사다리 시뮬레이션
-    private static int simulateAll(int start) {
-        int pos = start;
+    // 전체 가로줄 시뮬레이션
+    private static int[] simulateAll() {
 
-        for (int level = 1; level <= 15; level++) {
-            for (int i = 1; i <= m; i++) {
+        int[] num = new int[n];
 
-                if (b[i] != level) {
-                    continue;
-                }
+        for (int i = 0; i < n; i++) {
+            num[i] = i;
+        }
 
-                if (pos == a[i]) {
-                    pos++;
-                }
-                else if (pos == a[i] + 1) {
-                    pos--;
+        for (int i = 0; i < m; i++) {
+            int idx = order[i];
+            swap(num, a[idx]);
+        }
+
+        return num;
+    }
+
+    // 선택한 가로줄만 사용하는 시뮬레이션
+    private static int[] simulate(int cnt) {
+
+        int[] num = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            num[i] = i;
+        }
+
+        // 높이 순서대로 가로줄 확인
+        for (int i = 0; i < m; i++) {
+            int idx = order[i];
+
+            for (int j = 0; j < cnt; j++) {
+                if (selected[j] == idx) {
+                    swap(num, a[idx]);
+                    break;
                 }
             }
         }
 
-        return pos;
+        return num;
     }
 
-    // 선택한 가로줄만 사용한 사다리 시뮬레이션
-    private static int simulate(int start, int cnt) {
-        int pos = start;
-
-        for (int level = 1; level <= 15; level++) {
-            for (int i = 0; i < cnt; i++) {
-
-                int idx = selected[i];
-
-                if (b[idx] != level) {
-                    continue;
-                }
-
-                if (pos == a[idx]) {
-                    pos++;
-                }
-                else if (pos == a[idx] + 1) {
-                    pos--;
-                }
-            }
-        }
-
-        return pos;
+    // 인접한 두 원소 교환
+    private static void swap(int[] num, int pos) {
+        int temp = num[pos];
+        num[pos] = num[pos + 1];
+        num[pos + 1] = temp;
     }
 
-    // 처음 결과와 동일한지 확인
+    // 처음 결과와 동일한지 검사
     private static boolean check(int cnt) {
 
-        for (int i = 1; i <= n; i++) {
-            int result = simulate(i, cnt);
+        int[] result = simulate(cnt);
 
-            if (result != original[i]) {
-                return false;
-            }
-        }
-
-        return true;
+        return Arrays.equals(original, result);
     }
 }
